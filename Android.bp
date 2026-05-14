@@ -926,7 +926,6 @@ cc_binary {
         "openthread-spinel-rcp",
         "openthread-rcp",
         "openthread-simulation",
-        "openthread-radio",
     ],
 
     stl: "c++_static",
