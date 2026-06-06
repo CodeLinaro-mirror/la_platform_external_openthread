@@ -956,10 +956,7 @@ void AdvertisingProxy::RegisterHost(Host &aHost)
     Get<Dnssd>().RegisterHost(hostInfo, aHost.mAdvId, HandleRegistered);
 
 exit:
-    if (error != kErrorNone)
-    {
-        LogWarn("Error %s registering host '%s'", ErrorToString(error), hostName);
-    }
+    LogWarnOnError(error, "register host '%s'", hostName);
 }
 
 void AdvertisingProxy::UnregisterHost(Host &aHost)
@@ -1006,7 +1003,7 @@ void AdvertisingProxy::RegisterService(Service &aService)
 
         IgnoreError(Server::Service::ParseSubTypeServiceName(subTypeName.AsCString(), label, sizeof(label)));
         SuccessOrExit(error = labelString.Set(label));
-        IgnoreError(subTypeHeapStrings.PushBack(static_cast<Heap::String &&>(labelString)));
+        IgnoreError(subTypeHeapStrings.PushBack(labelString.Move()));
         IgnoreError(subTypeLabels.PushBack(subTypeHeapStrings.Back()->AsCString()));
     }
 
@@ -1030,11 +1027,7 @@ void AdvertisingProxy::RegisterService(Service &aService)
     Get<Dnssd>().RegisterService(serviceInfo, aService.mAdvId, HandleRegistered);
 
 exit:
-    if (error != kErrorNone)
-    {
-        LogWarn("Error %s registering service '%s' '%s'", ErrorToString(error), aService.GetInstanceLabel(),
-                serviceName);
-    }
+    LogWarnOnError(error, "register service '%s' '%s'", aService.GetInstanceLabel(), serviceName);
 }
 
 void AdvertisingProxy::UnregisterService(Service &aService)
@@ -1252,7 +1245,7 @@ void AdvertisingProxy::HandleTimer(void)
 
     VerifyOrExit(mState == kStateRunning);
 
-    mAdvInfoList.RemoveAllMatching(expiredList, AdvInfo::ExpirationChecker(nextTime.GetNow()));
+    mAdvInfoList.RemoveAllMatching(expiredList, ExpirationChecker(nextTime.GetNow()));
 
     for (AdvInfo &adv : mAdvInfoList)
     {

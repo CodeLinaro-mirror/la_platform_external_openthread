@@ -26,8 +26,8 @@
  *  POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef OT_NEXUS_RADIO_HPP_
-#define OT_NEXUS_RADIO_HPP_
+#ifndef OT_NEXUS_PLATFORM_NEXUS_RADIO_HPP_
+#define OT_NEXUS_PLATFORM_NEXUS_RADIO_HPP_
 
 #include "instance/instance.hpp"
 
@@ -50,14 +50,21 @@ struct Radio
     static constexpr State kStateReceive  = OT_RADIO_STATE_RECEIVE;
     static constexpr State kStateTransmit = OT_RADIO_STATE_TRANSMIT;
 
-    struct Frame : public Mac::Frame
+    struct Frame : public Mac::TxFrame
     {
         Frame(void);
         explicit Frame(const Frame &aFrame);
 
+        /**
+         * Updates the frame with the proper IEEE 802.15.4 FCS.
+         */
+        void UpdateFcs(void);
+
         uint8_t mPsduBuffer[kMaxFrameSize];
     };
 
+    Radio(void);
+    void Reset(void);
     bool CanReceiveOnChannel(uint8_t aChannel) const;
     bool Matches(const Mac::Address &aAddress, Mac::PanId aPanId) const;
     bool HasFramePendingFor(const Mac::Address &aAddress) const;
@@ -77,4 +84,4 @@ struct Radio
 } // namespace Nexus
 } // namespace ot
 
-#endif // OT_NEXUS_RADIO_HPP_
+#endif // OT_NEXUS_PLATFORM_NEXUS_RADIO_HPP_

@@ -31,8 +31,8 @@
  *   This file includes definitions for Primary Backbone Router service management in the Thread Network.
  */
 
-#ifndef BACKBONE_ROUTER_LEADER_HPP_
-#define BACKBONE_ROUTER_LEADER_HPP_
+#ifndef OT_CORE_BACKBONE_ROUTER_BBR_LEADER_HPP_
+#define OT_CORE_BACKBONE_ROUTER_BBR_LEADER_HPP_
 
 #include "openthread-core-config.h"
 
@@ -47,6 +47,7 @@
 #include "common/locator.hpp"
 #include "common/log.hpp"
 #include "common/non_copyable.hpp"
+#include "common/notifier.hpp"
 #include "net/ip6_address.hpp"
 
 namespace ot {
@@ -83,6 +84,8 @@ enum DomainPrefixEvent : uint8_t
  */
 class Leader : public InstanceLocator, private NonCopyable
 {
+    friend class ot::Notifier;
+
 public:
     // Primary Backbone Router Service state or state change.
     enum State : uint8_t
@@ -107,11 +110,6 @@ public:
      * Resets the cached Primary Backbone Router.
      */
     void Reset(void);
-
-    /**
-     * Updates the cached Primary Backbone Router if any when new network data is available.
-     */
-    void Update(void);
 
     /**
      * Gets the Primary Backbone Router in the Thread Network.
@@ -177,6 +175,7 @@ public:
     bool IsDomainUnicast(const Ip6::Address &aAddress) const;
 
 private:
+    void HandleNotifierEvents(Events aEvents);
     void UpdateBackboneRouterPrimary(void);
     void UpdateDomainPrefixConfig(void);
 #if OT_SHOULD_LOG_AT(OT_LOG_LEVEL_INFO)
@@ -201,4 +200,4 @@ private:
 
 #endif // (OPENTHREAD_CONFIG_THREAD_VERSION >= OT_THREAD_VERSION_1_2)
 
-#endif // BACKBONE_ROUTER_LEADER_HPP_
+#endif // OT_CORE_BACKBONE_ROUTER_BBR_LEADER_HPP_

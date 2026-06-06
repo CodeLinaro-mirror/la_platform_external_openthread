@@ -47,11 +47,13 @@ typedef struct utilsSocket
     union
     {
         struct sockaddr_in  mSockAddr4; ///< The IPv4 group sock address.
-        struct sockaddr_in6 mSockAddr6; ///< The IPv4 group sock address.
+        struct sockaddr_in6 mSockAddr6; ///< The IPv6 group sock address.
     } mGroupAddr;                       ///< The group sock address for simulating radio.
 } utilsSocket;
 
 extern const char *gLocalInterface; ///< Local interface name or address to use for sockets
+
+extern bool gVirtualUart; ///< Whether to use Virtual UART or not.
 
 /**
  * Adds a file descriptor (FD) to a given FD set.
